@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<title>Gestion Entreprise</title>
+
+<style>
+body {
+  font-family: 'Segoe UI', sans-serif;
+  margin:0;
+  background:#0f172a;
+  color:white;
+}
+
+header {
+  background:#020617;
+  padding:20px;
+  text-align:center;
+  font-size:24px;
+  font-weight:bold;
+  border-bottom:1px solid #1e293b;
+}
+
+.container {
+  max-width:900px;
+  margin:auto;
+  padding:20px;
+}
+
+.card {
+  background:#1e293b;
+  padding:20px;
+  border-radius:15px;
+  margin-bottom:20px;
+  box-shadow:0 10px 20px rgba(0,0,0,0.3);
+}
+
+input, textarea {
+  width:100%;
+  padding:12px;
+  margin:8px 0;
+  border:none;
+  border-radius:10px;
+  background:#0f172a;
+  color:white;
+}
+
+button {
+  background:#22c55e;
+  border:none;
+  padding:12px;
+  width:100%;
+  border-radius:10px;
+  cursor:pointer;
+  font-weight:bold;
+  transition:0.2s;
+}
+
+button:hover {
+  background:#16a34a;
+}
+
+.entry {
+  background:#0f172a;
+  padding:15px;
+  border-radius:10px;
+  margin-top:10px;
+}
+
+img {
+  max-width:100%;
+  border-radius:10px;
+  margin-top:10px;
+}
+</style>
+</head>
+
+<body>
+
+<header>📊 Gestion Entreprise</header>
+
+<div class="container">
+
+<div class="card">
+<h3>Ajouter facture / ticket</h3>
+
+<input type="date" id="date">
+<input type="text" id="type" placeholder="Type (facture, ticket resto...)">
+<textarea id="desc" placeholder="Description"></textarea>
+
+<input type="file" id="image" accept="image/*">
+
+<button onclick="addEntry()">Ajouter</button>
+</div>
+
+<div class="card">
+<h3>Entrées du jour</h3>
+<div id="list"></div>
+</div>
+
+</div>
+
+<script>
+let entries = JSON.parse(localStorage.getItem('entries')) || [];
+
+function addEntry() {
+  const date = document.getElementById('date').value;
+  const type = document.getElementById('type').value;
+  const desc = document.getElementById('desc').value;
+  const file = document.getElementById('image').files[0];
+
+  if(!date || !type){
+    alert("Remplis les champs !");
+    return;
+  }
+
+  if(file){
+    const reader = new FileReader();
+    reader.onload = function(e){
+      saveEntry(date, type, desc, e.target.result);
+    }
+    reader.readAsDataURL(file);
+  } else {
+    saveEntry(date, type, desc, null);
+  }
+}
+
+function saveEntry(date, type, desc, image){
+  entries.push({date, type, desc, image});
+  localStorage.setItem('entries', JSON.stringify(entries));
+  display();
+}
+
+function display(){
+  const list = document.getElementById('list');
+  list.innerHTML = "";
+
+  const today = new Date().toISOString().split('T')[0];
+
+  entries.filter(e => e.date === today)
+    .forEach(e => {
+      const div = document.createElement('div');
+      div.className = "entry";
+
+      div.innerHTML = `
+        <strong>${e.type}</strong><br>
+        ${e.desc}<br>
+        <small>${e.date}</small>
+      `;
+
+      if(e.image){
+        const img = document.createElement('img');
+        img.src = e.image;
+        div.appendChild(img);
+      }
+
+      list.appendChild(div);
+    });
+}
+
+display();
+</script>
+
+</body>
+</html>
